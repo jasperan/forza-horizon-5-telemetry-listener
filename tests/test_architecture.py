@@ -1,6 +1,7 @@
 """Architecture rules that used to live as prose in CLAUDE.md, enforced by tests."""
 
 import ast
+import inspect
 import os
 import subprocess
 import sys
@@ -76,8 +77,8 @@ def test_no_db_run_never_creates_a_pool(monkeypatch):
     monkeypatch.setattr(app, "create_pool", lambda **_: pytest.fail("--no-db must not touch Oracle"))
     built = {}
 
-    def fake_create_app(hub, db_pool, lifespan):
-        built.update(hub=hub, db_pool=db_pool)
+    def fake_create_app(*args, **kwargs):
+        built.update(inspect.signature(create_app).bind_partial(*args, **kwargs).arguments)
         return object()
 
     monkeypatch.setattr(app, "create_app", fake_create_app)
