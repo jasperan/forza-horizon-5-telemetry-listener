@@ -151,6 +151,7 @@ findings.md
 progress.md
 .playwright-mcp/
 content/
+
 # Agent conversation / runtime state (never tracked)
 .omc/sessions/
 .omc/state/
@@ -168,3 +169,7 @@ content/
 .claude/settings.local.json
 .claude/launch.json
 .codex
+
+# Private correspondence
+annahosting.pdf
+anna-reply.txt
