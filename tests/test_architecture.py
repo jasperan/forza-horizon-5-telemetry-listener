@@ -19,8 +19,8 @@ from src.db_writer import create_pool
 ROOT = Path(__file__).resolve().parents[1]
 DASHBOARD = ROOT / "dashboard"
 
-# Every non-test module that ships with the platform or the legacy listener.
-SOURCES = [ROOT / "app.py", ROOT / "listener.py", *sorted((ROOT / "src").rglob("*.py"))]
+# Every non-test module that ships with the platform.
+SOURCES = [ROOT / "app.py", *sorted((ROOT / "src").rglob("*.py"))]
 
 
 def _imports(path: Path) -> list[ast.stmt]:
@@ -44,7 +44,7 @@ def test_wire_format_is_parsed_only_in_data_packet():
     assert offenders == [], f"modules parsing the wire format themselves: {offenders}"
 
 
-@pytest.mark.parametrize("consumer", ["src/telemetry_hub.py", "listener.py"])
+@pytest.mark.parametrize("consumer", ["src/telemetry_hub.py"])
 def test_packet_consumers_import_the_canonical_parser(consumer):
     imported = [
         alias.name
