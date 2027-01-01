@@ -100,7 +100,9 @@ The database layer uses SODA, which needs python-oracledb thick mode, so install
 | `--mode` | `race` | `race` = only process when IsRaceOn=1; `always` = process all packets |
 | `--verbose` | off | Enable debug logging |
 | `--no-db` | off | Run without Oracle DB (dashboard, coach, and analytics still work) |
-| `--enable-llm` | off | Enable Ollama LLM coaching (requires Ollama running locally) |
+| `--enable-llm` | off | Enable LLM coaching (Ollama by default, requires Ollama running locally) |
+| `--llm-preset` | none | Preconfigured LLM backend for `--enable-llm` (see [LLM Coaching](#llm-coaching)) |
+| `--llm-url` | none | Override the LLM preset's OpenAI-compatible base URL |
 | `--config` | `config.yaml` | Path to database config file |
 
 ## Dashboard
@@ -129,6 +131,10 @@ Alerts stream to the dashboard in real time via WebSocket. Each rule has a coold
 ### LLM Coaching
 
 Pass `--enable-llm` to send batched alerts to a local Ollama instance. The LLM (default model: `qwen3.5:35b-a3b`) acts as a racing engineer, returning a single coaching tip in under 30 words. Requires [Ollama](https://ollama.com/) running on `localhost:11434`.
+
+#### Muse-Glimmer preset
+
+Pass `--enable-llm --llm-preset muse-glimmer` to use [Muse-Glimmer 1.5 30B (Ora 1.9bpw)](https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR) instead. It is a text-only reasoning model served behind an OpenAI-compatible API on `http://127.0.0.1:8020/v1` (model name `muse-glimmer`, no API key needed). It is not an Ollama model and needs its own server: ExLlamaV3 through TabbyAPI, with about 8.7 GB of free GPU memory. Point it at another port with `--llm-url http://127.0.0.1:<port>/v1`. The preset uses a 600 s timeout, `max_tokens` 4096 (retried at 8192 if the model spends the budget thinking), and `reasoning_effort: "low"`; only the visible tip is shown, never the reasoning.
 
 ## API Endpoints
 
