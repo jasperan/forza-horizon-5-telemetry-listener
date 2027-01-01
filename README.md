@@ -134,7 +134,7 @@ Pass `--enable-llm` to send batched alerts to a local Ollama instance. The LLM (
 
 #### Muse-Glimmer preset
 
-Pass `--enable-llm --llm-preset muse-glimmer` to use [Muse-Glimmer 1.5 30B (Ora 1.9bpw)](https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR) instead. It is a text-only reasoning model served behind an OpenAI-compatible API on `http://127.0.0.1:8020/v1` (model name `muse-glimmer`, no API key needed). It is not an Ollama model and needs its own server: ExLlamaV3 through TabbyAPI, with about 8.7 GB of free GPU memory. Point it at another port with `--llm-url http://127.0.0.1:<port>/v1`. The preset uses a 600 s timeout, `max_tokens` 4096 (retried at 8192 if the model spends the budget thinking), and `reasoning_effort: "low"`; only the visible tip is shown, never the reasoning.
+Pass `--enable-llm --llm-preset muse-glimmer` to use [Muse-Glimmer 1.5 30B (Ora 1.9bpw)](https://huggingface.co/oracomputing/Muse-Glimmer-1.5-30B-Ora-1.9bpw-OR) instead. It is a text-only reasoning model served behind an OpenAI-compatible API on `http://127.0.0.1:8020/v1` (model name `muse-glimmer`, no API key needed). It is not an Ollama model and needs its own server: ExLlamaV3 through TabbyAPI, with about 8.7 GB of free GPU memory. Add `--served-model-name muse-glimmer --port 8020 --disable-auth true --max-seq-len 32768` to the model page's TabbyAPI start command, and keep it on `127.0.0.1`, because it has no login. Point it at another port with `--llm-url http://127.0.0.1:<port>/v1`. The preset uses a 600 s timeout, `max_tokens` 4096 (retried at 8192 if the model spends the budget thinking), and `reasoning_effort: "low"`; only the visible tip is shown, never the reasoning.
 
 ## API Endpoints
 
