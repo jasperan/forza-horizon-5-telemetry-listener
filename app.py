@@ -8,7 +8,7 @@ import uvicorn
 from src.db_writer import create_pool
 from src.telemetry_hub import TelemetryHub
 from src.coach.engine import CoachEngine
-from src.coach.llm_coach import LLMCoach
+from src.coach.llm_coach import LLMCoach, PRESETS
 from src.analytics.car_dna import CarDNACollector
 from src.api.routes import create_app
 
@@ -26,9 +26,16 @@ def parse_args():
                    help="'race' = log only during races, 'always' = log everything")
     p.add_argument("--verbose", action="store_true", help="Enable debug logging")
     p.add_argument("--no-db", action="store_true", help="Run without Oracle DB")
-    p.add_argument("--enable-llm", action="store_true", help="Enable Ollama LLM coaching")
+    p.add_argument("--enable-llm", action="store_true", help="Enable LLM coaching (Ollama by default)")
+    p.add_argument("--llm-preset", choices=sorted(PRESETS), default=None,
+                   help="Preconfigured LLM backend for --enable-llm (default: local Ollama)")
+    p.add_argument("--llm-url", default=None,
+                   help="Override the LLM preset's OpenAI-compatible base URL")
     p.add_argument("--config", default="config.yaml", help="Path to config.yaml")
-    return p.parse_args()
+    args = p.parse_args()
+    if args.llm_url and not args.llm_preset:
+        p.error("--llm-url requires --llm-preset")
+    return args
 
 
 def main():
@@ -62,7 +69,11 @@ def main():
         allowed_senders=allowed_senders,
         coach_engine=CoachEngine(),
         car_dna=CarDNACollector(),
-        llm_coach=LLMCoach(enabled=args.enable_llm),
+        llm_coach=LLMCoach(
+            enabled=args.enable_llm,
+            preset=args.llm_preset,
+            base_url=args.llm_url,
+        ),
     )
 
     @asynccontextmanager
